@@ -111,7 +111,7 @@ export function SkillsWindow() {
 
           <div className="relative hidden min-h-[360px] flex-1 md:block">
             <svg
-              viewBox="0 0 820 535"
+              viewBox="0 0 820 515"
               className="h-full w-full select-none"
               role="img"
               aria-label="Interactive technology constellation map"
@@ -124,7 +124,7 @@ export function SkillsWindow() {
                   <g key={cat.id} opacity={dimmed ? 0.2 : 0.85}>
                     <text
                       x={cat.anchor.x}
-                      y={cat.anchor.y - 82}
+                      y={cat.anchor.y}
                       textAnchor="middle"
                       fill="#969D93"
                       fontSize="10"

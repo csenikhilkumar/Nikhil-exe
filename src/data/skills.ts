@@ -1,4 +1,5 @@
 export type SkillCategoryId =
+  | "languages"
   | "frontend"
   | "backend"
   | "databases"
@@ -25,50 +26,85 @@ export interface SkillNode {
 
 export const SKILL_CATEGORIES: SkillCategory[] = [
   {
+    id: "languages",
+    label: "Languages",
+    description: "Core programming languages across web, backend, and systems.",
+    anchor: { x: 205, y: 24 },
+  },
+  {
     id: "frontend",
     label: "Frontend",
     description: "Component architecture, type-safe UI systems, and styling.",
-    anchor: { x: 185, y: 120 },
+    anchor: { x: 160, y: 108 },
   },
   {
     id: "backend",
     label: "Backend",
     description: "Server-side APIs, auth flows, and service architecture.",
-    anchor: { x: 430, y: 125 },
+    anchor: { x: 475, y: 24 },
   },
   {
     id: "databases",
     label: "Databases",
     description: "Document, relational, ORM, and in-memory data stores.",
-    anchor: { x: 675, y: 145 },
+    anchor: { x: 705, y: 24 },
   },
   {
     id: "devops",
     label: "DevOps",
     description: "Linux environments, containers, reverse proxies, and cloud.",
-    anchor: { x: 220, y: 315 },
+    anchor: { x: 195, y: 248 },
   },
   {
     id: "observability",
     label: "Observability",
     description: "Metrics collection, dashboards, and centralized log inspection.",
-    anchor: { x: 470, y: 325 },
+    anchor: { x: 472, y: 248 },
   },
   {
     id: "messaging",
     label: "Messaging",
     description: "Event streaming and asynchronous message pipelines.",
-    anchor: { x: 650, y: 295 },
+    anchor: { x: 690, y: 215 },
   },
   {
     id: "web3",
     label: "Web3",
     description: "Solana ecosystem, client libraries, and cryptographic primitives.",
-    anchor: { x: 630, y: 430 },
+    anchor: { x: 665, y: 342 },
   },
 ];
 
 export const SKILLS: SkillNode[] = [
+  // Languages
+  {
+    id: "javascript",
+    name: "JavaScript",
+    category: "languages",
+    related: ["typescript", "react", "nodejs"],
+    usage:
+      "Core ES6+ language across browser UIs, Node.js/Express backends, and Web3 scripting.",
+    position: { x: 95, y: 52 },
+  },
+  {
+    id: "typescript",
+    name: "TypeScript",
+    category: "languages",
+    related: ["javascript", "react", "nextjs", "nodejs", "prisma"],
+    usage:
+      "Used in Paytm-Project, Next.js apps, and Express APIs for strict contracts between UI state and backend payloads.",
+    position: { x: 205, y: 52 },
+  },
+  {
+    id: "rust",
+    name: "Rust",
+    category: "languages",
+    related: ["solana", "anchor", "cryptography"],
+    usage:
+      "Exploring Rust for systems fundamentals and writing Solana programs with the Anchor framework.",
+    position: { x: 315, y: 52 },
+  },
+
   // Frontend
   {
     id: "react",
@@ -76,8 +112,8 @@ export const SKILLS: SkillNode[] = [
     category: "frontend",
     related: ["nextjs", "typescript", "javascript", "tailwindcss"],
     usage:
-      "Used to build interactive interfaces in AI Interview Assistant and AI Career Roadmap Generator.",
-    position: { x: 110, y: 80 },
+      "Used to build interactive interfaces across AI Job Interview Helper, Paytm-Project, AI Mental Health Detector, and AI Career Roadmap Generator.",
+    position: { x: 105, y: 145 },
   },
   {
     id: "nextjs",
@@ -85,25 +121,7 @@ export const SKILLS: SkillNode[] = [
     category: "frontend",
     related: ["react", "typescript", "tailwindcss"],
     usage:
-      "Used for modern full-stack React applications, routing, and this NIKHIL.EXE portfolio environment.",
-    position: { x: 215, y: 65 },
-  },
-  {
-    id: "javascript",
-    name: "JavaScript",
-    category: "frontend",
-    related: ["react", "typescript", "nodejs"],
-    usage:
-      "Core language across browser UIs, Node.js runtime logic, and Web3 scripting.",
-    position: { x: 95, y: 160 },
-  },
-  {
-    id: "typescript",
-    name: "TypeScript",
-    category: "frontend",
-    related: ["react", "nextjs", "nodejs", "prisma"],
-    usage:
-      "Used in AI Interview Assistant and web apps for strict contracts between UI state and API payloads.",
+      "Used for modern full-stack React applications, App Router workflows, and this NIKHIL.EXE portfolio environment.",
     position: { x: 215, y: 145 },
   },
   {
@@ -113,7 +131,7 @@ export const SKILLS: SkillNode[] = [
     related: ["react", "nextjs"],
     usage:
       "Used to craft structured design systems and responsive layouts quickly without bloated stylesheets.",
-    position: { x: 165, y: 210 },
+    position: { x: 160, y: 198 },
   },
 
   // Backend
@@ -123,8 +141,8 @@ export const SKILLS: SkillNode[] = [
     category: "backend",
     related: ["expressjs", "typescript", "javascript", "rest-apis"],
     usage:
-      "Primary backend runtime for AI Interview Assistant and AI Career Roadmap Generator.",
-    position: { x: 375, y: 75 },
+      "Primary backend runtime across Seldom India automation tooling and full-stack personal projects.",
+    position: { x: 425, y: 68 },
   },
   {
     id: "expressjs",
@@ -132,8 +150,8 @@ export const SKILLS: SkillNode[] = [
     category: "backend",
     related: ["nodejs", "rest-apis", "authentication", "mongodb"],
     usage:
-      "Used in AI Interview Assistant to structure REST routes, middleware, and API handlers.",
-    position: { x: 485, y: 75 },
+      "Used to structure REST routes, MVC architecture, validation middleware, and API handlers.",
+    position: { x: 535, y: 68 },
   },
   {
     id: "rest-apis",
@@ -141,8 +159,8 @@ export const SKILLS: SkillNode[] = [
     category: "backend",
     related: ["nodejs", "expressjs", "authentication", "postgresql"],
     usage:
-      "Designed and consumed JSON HTTP endpoints connecting React frontends with database and AI services.",
-    position: { x: 365, y: 155 },
+      "Designed and consumed JSON HTTP endpoints connecting React frontends with databases and AI APIs.",
+    position: { x: 415, y: 132 },
   },
   {
     id: "authentication",
@@ -150,8 +168,8 @@ export const SKILLS: SkillNode[] = [
     category: "backend",
     related: ["expressjs", "rest-apis", "redis", "cryptography"],
     usage:
-      "Studied and implemented token/session workflows, access boundaries, and secure request handling.",
-    position: { x: 475, y: 155 },
+      "Implemented JWT authentication and role-based authorization across Paytm-Project, AI Job Interview Helper, and AI Mental Health Detector.",
+    position: { x: 530, y: 132 },
   },
   {
     id: "microservices",
@@ -160,7 +178,7 @@ export const SKILLS: SkillNode[] = [
     related: ["nodejs", "kafka", "docker", "kubernetes"],
     usage:
       "Studying service decomposition, inter-service communication, and distributed system trade-offs.",
-    position: { x: 425, y: 225 },
+    position: { x: 472, y: 195 },
   },
 
   // Databases
@@ -170,8 +188,8 @@ export const SKILLS: SkillNode[] = [
     category: "databases",
     related: ["expressjs", "nodejs"],
     usage:
-      "Used in AI Interview Assistant to store flexible interview sessions, prompts, and feedback records.",
-    position: { x: 610, y: 80 },
+      "Used at Seldom India and in Paytm-Project for flexible document persistence and real-time notification data.",
+    position: { x: 655, y: 68 },
   },
   {
     id: "postgresql",
@@ -179,8 +197,8 @@ export const SKILLS: SkillNode[] = [
     category: "databases",
     related: ["prisma", "rest-apis"],
     usage:
-      "Used in AI Career Roadmap Generator for structured relational modeling of skills and roadmaps.",
-    position: { x: 725, y: 90 },
+      "Used across Seldom India, Paytm-Project, AI Mental Health Detector, and AI Job Interview Helper for relational modeling.",
+    position: { x: 760, y: 72 },
   },
   {
     id: "prisma",
@@ -188,8 +206,8 @@ export const SKILLS: SkillNode[] = [
     category: "databases",
     related: ["postgresql", "typescript", "nodejs"],
     usage:
-      "Used alongside PostgreSQL in AI Career Roadmap Generator for schema migrations and type-safe queries.",
-    position: { x: 645, y: 165 },
+      "Used alongside PostgreSQL in AI Job Interview Helper and AI Career Roadmap Generator for schema migrations and type-safe queries.",
+    position: { x: 660, y: 142 },
   },
   {
     id: "redis",
@@ -198,7 +216,7 @@ export const SKILLS: SkillNode[] = [
     related: ["authentication", "microservices", "nodejs"],
     usage:
       "Studied and practiced for caching, rate limiting, and fast ephemeral state management.",
-    position: { x: 745, y: 185 },
+    position: { x: 760, y: 150 },
   },
 
   // DevOps
@@ -209,7 +227,7 @@ export const SKILLS: SkillNode[] = [
     related: ["git", "docker", "nginx"],
     usage:
       "Daily development environment; comfortable with shell workflows, processes, permissions, and networking.",
-    position: { x: 95, y: 295 },
+    position: { x: 90, y: 295 },
   },
   {
     id: "git",
@@ -218,7 +236,7 @@ export const SKILLS: SkillNode[] = [
     related: ["github", "linux"],
     usage:
       "Used across all projects for version control, branching, and clean commit workflows.",
-    position: { x: 185, y: 270 },
+    position: { x: 195, y: 285 },
   },
   {
     id: "github",
@@ -227,7 +245,7 @@ export const SKILLS: SkillNode[] = [
     related: ["git"],
     usage:
       "Hosts repositories and collaborative source management under @csenikhilkumar.",
-    position: { x: 275, y: 275 },
+    position: { x: 300, y: 290 },
   },
   {
     id: "docker",
@@ -236,7 +254,7 @@ export const SKILLS: SkillNode[] = [
     related: ["linux", "nginx", "kubernetes", "microservices"],
     usage:
       "Explored containerizing backend services, databases, and reproducible local environments.",
-    position: { x: 135, y: 370 },
+    position: { x: 115, y: 365 },
   },
   {
     id: "aws",
@@ -245,7 +263,7 @@ export const SKILLS: SkillNode[] = [
     related: ["linux", "docker", "nginx"],
     usage:
       "Exploring cloud compute, networking fundamentals, and deployment architectures.",
-    position: { x: 235, y: 365 },
+    position: { x: 225, y: 360 },
   },
   {
     id: "nginx",
@@ -254,7 +272,7 @@ export const SKILLS: SkillNode[] = [
     related: ["linux", "docker", "aws"],
     usage:
       "Studied reverse proxying, routing traffic to backend services, and static asset serving.",
-    position: { x: 175, y: 440 },
+    position: { x: 155, y: 435 },
   },
   {
     id: "kubernetes",
@@ -263,7 +281,7 @@ export const SKILLS: SkillNode[] = [
     related: ["docker", "microservices", "prometheus"],
     usage:
       "Exploring container orchestration concepts, pods, services, and deployment manifests.",
-    position: { x: 295, y: 425 },
+    position: { x: 275, y: 425 },
   },
 
   // Observability
@@ -274,7 +292,7 @@ export const SKILLS: SkillNode[] = [
     related: ["grafana", "kubernetes", "loki"],
     usage:
       "Exploring time-series metrics scraping and service health instrumentation.",
-    position: { x: 420, y: 315 },
+    position: { x: 420, y: 305 },
   },
   {
     id: "grafana",
@@ -283,7 +301,7 @@ export const SKILLS: SkillNode[] = [
     related: ["prometheus", "loki"],
     usage:
       "Exploring metric visualization dashboards and alerting workflows alongside Prometheus and Loki.",
-    position: { x: 515, y: 310 },
+    position: { x: 525, y: 305 },
   },
   {
     id: "loki",
@@ -292,7 +310,7 @@ export const SKILLS: SkillNode[] = [
     related: ["grafana", "prometheus"],
     usage:
       "Exploring log aggregation and querying structured application logs inside Grafana.",
-    position: { x: 465, y: 385 },
+    position: { x: 472, y: 375 },
   },
 
   // Messaging
@@ -303,7 +321,7 @@ export const SKILLS: SkillNode[] = [
     related: ["microservices", "nodejs", "docker"],
     usage:
       "Learning event-driven architecture, topics, producers, consumers, and asynchronous pipelines.",
-    position: { x: 645, y: 280 },
+    position: { x: 690, y: 252 },
   },
 
   // Web3
@@ -311,10 +329,10 @@ export const SKILLS: SkillNode[] = [
     id: "solana",
     name: "Solana",
     category: "web3",
-    related: ["web3js", "anchor", "cryptography"],
+    related: ["web3js", "anchor", "rust", "cryptography"],
     usage:
       "Exploring Solana account model, transactions, and preparing an upcoming Web3 project.",
-    position: { x: 585, y: 445 },
+    position: { x: 595, y: 392 },
   },
   {
     id: "web3js",
@@ -323,24 +341,24 @@ export const SKILLS: SkillNode[] = [
     related: ["solana", "typescript", "anchor"],
     usage:
       "Studying client-side RPC calls, wallet interactions, and transaction construction.",
-    position: { x: 685, y: 405 },
+    position: { x: 715, y: 392 },
   },
   {
     id: "anchor",
     name: "Anchor",
     category: "web3",
-    related: ["solana", "web3js"],
+    related: ["solana", "rust", "web3js"],
     usage:
-      "Exploring Solana smart contract (program) structure, PDAs, and IDL generation.",
-    position: { x: 745, y: 460 },
+      "Exploring Solana smart contract (program) structure in Rust, PDAs, and IDL generation.",
+    position: { x: 735, y: 462 },
   },
   {
     id: "cryptography",
     name: "Cryptography",
     category: "web3",
-    related: ["solana", "authentication"],
+    related: ["solana", "rust", "authentication"],
     usage:
       "Studying hashing, asymmetric keypairs, digital signatures, and verification fundamentals.",
-    position: { x: 640, y: 495 },
+    position: { x: 615, y: 462 },
   },
 ];
