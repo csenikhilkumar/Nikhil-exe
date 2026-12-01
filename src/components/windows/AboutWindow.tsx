@@ -1,7 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowUpRight, GraduationCap, MapPin, Terminal } from "lucide-react";
+import {
+  ArrowUpRight,
+  Award,
+  Briefcase,
+  GraduationCap,
+  MapPin,
+  Terminal,
+} from "lucide-react";
 import { PROFILE } from "@/data/profile";
 import type { WindowId } from "@/types/os";
 
@@ -38,7 +45,46 @@ export function AboutWindow({ onOpenWindow }: AboutWindowProps) {
             ))}
           </div>
 
-          {/* Education & Career Status Blocks */}
+          {/* Professional Experience (from Resume) */}
+          <div className="border-t border-[#2A302A] pt-5">
+            <div className="mb-3 flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-wider text-[#969D93]">
+              <Briefcase className="h-3.5 w-3.5 text-[#B7F77A]" />
+              <span>PROFESSIONAL EXPERIENCE</span>
+            </div>
+            <div className="space-y-3">
+              {PROFILE.about.experience.map((exp) => (
+                <div
+                  key={`${exp.company}-${exp.period}`}
+                  className="border border-[#2A302A] bg-[#0B0D0B] p-4"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="font-display text-sm font-semibold text-[#F0F2EB]">
+                      {exp.role} — {exp.company}
+                    </div>
+                    <span className="font-mono-tech text-[11px] text-[#B7F77A]">
+                      {exp.period}
+                    </span>
+                  </div>
+                  <div className="mt-0.5 font-mono-tech text-[11px] text-[#969D93]">
+                    {exp.location}
+                  </div>
+                  <ul className="mt-3 space-y-1.5">
+                    {exp.highlights.map((item) => (
+                      <li
+                        key={item}
+                        className="flex items-start gap-2 text-xs leading-relaxed text-[#F0F2EB]/85"
+                      >
+                        <span className="mt-1.5 h-1 w-1 shrink-0 bg-[#B7F77A]" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Education & Certification Blocks */}
           <div className="grid grid-cols-1 gap-3 border-t border-[#2A302A] pt-5 sm:grid-cols-2">
             <div className="border border-[#2A302A] bg-[#0B0D0B] p-4">
               <div className="flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-wider text-[#969D93]">
@@ -46,24 +92,49 @@ export function AboutWindow({ onOpenWindow }: AboutWindowProps) {
                 <span>EDUCATION</span>
               </div>
               <p className="mt-2 font-display text-sm font-semibold text-[#F0F2EB]">
-                {PROFILE.about.education.degree}
+                {PROFILE.about.education.degree} —{" "}
+                {PROFILE.about.education.field}
               </p>
               <p className="mt-0.5 text-xs text-[#969D93]">
                 {PROFILE.about.education.institution}
               </p>
+              <p className="mt-0.5 font-mono-tech text-[11px] text-[#969D93]">
+                {PROFILE.about.education.university} ·{" "}
+                {PROFILE.about.education.expected}
+              </p>
+              <p className="mt-1.5 font-mono-tech text-[11px] text-[#B7F77A]">
+                CGPA: {PROFILE.about.education.cgpa}
+              </p>
             </div>
 
-            <div className="border border-[#2A302A] bg-[#0B0D0B] p-4">
-              <div className="flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-wider text-[#969D93]">
-                <span className="h-2 w-2 bg-[#B7F77A]" aria-hidden="true" />
-                <span>CAREER STATUS</span>
+            <div className="border border-[#2A302A] bg-[#0B0D0B] p-4 space-y-3">
+              <div>
+                <div className="flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-wider text-[#969D93]">
+                  <span className="h-2 w-2 bg-[#B7F77A]" aria-hidden="true" />
+                  <span>CAREER STATUS</span>
+                </div>
+                <p className="mt-2 font-display text-sm font-semibold text-[#F0F2EB]">
+                  Available
+                </p>
+                <p className="mt-0.5 text-xs text-[#969D93]">
+                  {PROFILE.about.careerStatus}
+                </p>
               </div>
-              <p className="mt-2 font-display text-sm font-semibold text-[#F0F2EB]">
-                Available
-              </p>
-              <p className="mt-0.5 text-xs text-[#969D93]">
-                {PROFILE.about.careerStatus}
-              </p>
+
+              <div className="border-t border-[#2A302A] pt-3">
+                <div className="flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-wider text-[#969D93]">
+                  <Award className="h-3.5 w-3.5 text-[#B7F77A]" />
+                  <span>CERTIFICATION</span>
+                </div>
+                {PROFILE.about.certifications.map((cert) => (
+                  <p
+                    key={cert.title}
+                    className="mt-1.5 text-xs text-[#F0F2EB]"
+                  >
+                    {cert.title} · {cert.issuer} ({cert.year})
+                  </p>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -115,10 +186,13 @@ export function AboutWindow({ onOpenWindow }: AboutWindowProps) {
                 </span>
               </div>
               <div className="flex items-center justify-between px-4 py-2.5">
-                <span className="text-[#969D93]">FOCUS</span>
-                <span className="text-right text-[#F0F2EB]">
-                  Web Apps · Backend · Web3
-                </span>
+                <span className="text-[#969D93]">EMAIL</span>
+                <a
+                  href={`mailto:${PROFILE.links.email}`}
+                  className="truncate text-[#F0F2EB] hover:text-[#B7F77A]"
+                >
+                  {PROFILE.links.email}
+                </a>
               </div>
               <div className="flex items-center justify-between px-4 py-2.5">
                 <span className="text-[#969D93]">GITHUB</span>
@@ -132,6 +206,20 @@ export function AboutWindow({ onOpenWindow }: AboutWindowProps) {
                   <ArrowUpRight className="h-3 w-3" />
                 </a>
               </div>
+              {PROFILE.links.linkedin && (
+                <div className="flex items-center justify-between px-4 py-2.5">
+                  <span className="text-[#969D93]">LINKEDIN</span>
+                  <a
+                    href={PROFILE.links.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-[#B7F77A] hover:underline"
+                  >
+                    <span>nikhil-kumar</span>
+                    <ArrowUpRight className="h-3 w-3" />
+                  </a>
+                </div>
+              )}
             </div>
           </div>
         </aside>

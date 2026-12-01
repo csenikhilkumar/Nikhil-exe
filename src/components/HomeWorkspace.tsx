@@ -207,8 +207,8 @@ export function HomeWorkspace({
               <div className="flex items-center justify-between gap-4 px-4 py-2.5">
                 <dt className="text-[#969D93]">EDUCATION</dt>
                 <dd className="text-right text-[#F0F2EB]">
-                  {PROFILE.about.education.degree} —{" "}
-                  {PROFILE.about.education.institution}
+                  {PROFILE.about.education.degree} (CSE) —{" "}
+                  {PROFILE.about.education.university}
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-4 px-4 py-2.5">

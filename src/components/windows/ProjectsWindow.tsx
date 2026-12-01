@@ -151,6 +151,9 @@ export function ProjectsWindow() {
               >
                 {project.status}
               </span>
+              {project.timeline && (
+                <span className="text-[#969D93]">· {project.timeline}</span>
+              )}
             </div>
 
             <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-[#F0F2EB] sm:text-3xl">

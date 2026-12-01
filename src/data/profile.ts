@@ -1,3 +1,11 @@
+export interface ExperienceEntry {
+  role: string;
+  company: string;
+  location: string;
+  period: string;
+  highlights: string[];
+}
+
 export interface ProfileConfig {
   handle: string;
   name: string;
@@ -16,14 +24,26 @@ export interface ProfileConfig {
     paragraphs: string[];
     education: {
       degree: string;
+      field: string;
       institution: string;
+      university: string;
+      cgpa: string;
+      expected: string;
+      coursework: string[];
     };
+    experience: ExperienceEntry[];
+    certifications: {
+      title: string;
+      issuer: string;
+      year: string;
+    }[];
     careerStatus: string;
   };
   links: {
     github: string;
     linkedin: string | null;
     email: string | null;
+    phone: string | null;
   };
   resume: {
     pdfPath: string | null;
@@ -43,7 +63,7 @@ export const PROFILE: ProfileConfig = {
     "Solving problems.",
   ],
   status: "AVAILABLE FOR OPPORTUNITIES",
-  availability: "SEEKING SOFTWARE DEVELOPMENT ROLES",
+  availability: "SEEKING FULL STACK / SWE ROLES",
   location: "RAJASTHAN, INDIA",
   timezone: "Asia/Kolkata",
   version: "v1.0.0",
@@ -59,22 +79,52 @@ export const PROFILE: ProfileConfig = {
     ],
     education: {
       degree: "B.Tech",
-      institution: "Bikaner Technical University",
+      field: "Computer Science and Engineering",
+      institution: "Sobhasaria Group of Institutions, Sikar, Rajasthan",
+      university: "Bikaner Technical University",
+      cgpa: "7.20 / 10 (5th Semester)",
+      expected: "Expected: June 2026",
+      coursework: [
+        "Data Structures",
+        "Web Development",
+        "Database Systems",
+        "Cloud Computing",
+        "Distributed Systems",
+        "Algorithms",
+      ],
     },
+    experience: [
+      {
+        role: "Full Stack Developer Trainee",
+        company: "Seldom India",
+        location: "Jaipur (Remote)",
+        period: "June 2024",
+        highlights: [
+          "Developed and deployed a Node.js and Express.js automation tool using RESTful API design, serving 200+ active users with 95% uptime and real-time responsiveness.",
+          "Integrated MongoDB and PostgreSQL databases to handle persistent storage, real-time notifications, and automated reminders across the full stack application.",
+          "Refactored codebase following MVC architecture principles, reducing average execution time by 20% and improving long-term code maintainability and scalability.",
+        ],
+      },
+    ],
+    certifications: [
+      {
+        title: "Full Stack Web Development",
+        issuer: "Seldom India",
+        year: "2023",
+      },
+    ],
     careerStatus: "Seeking software development opportunities.",
   },
   links: {
     github: "https://github.com/csenikhilkumar",
-    // Set to your full LinkedIn URL when ready (e.g. "https://linkedin.com/in/your-handle")
-    linkedin: null,
-    // Set to your public contact email when ready (e.g. "you@example.com")
-    email: null,
+    linkedin: "https://www.linkedin.com/in/nikhil-kumar-21568a27b",
+    email: "csenikhilkumar@gmail.com",
+    phone: "+91-7737140277",
   },
   resume: {
-    // Place your PDF in /public/resume.pdf and set this to "/resume.pdf"
-    pdfPath: null,
+    pdfPath: "/resume.pdf",
     expectedPublicPath: "public/resume.pdf",
-    lastUpdated: null,
+    lastUpdated: "2025",
   },
   bootSequence: [
     "INITIALIZING PERSONAL ENVIRONMENT...",

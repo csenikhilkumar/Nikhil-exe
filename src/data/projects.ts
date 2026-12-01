@@ -1,4 +1,4 @@
-export type ProjectStatus = "ACTIVE BUILD" | "UPCOMING";
+export type ProjectStatus = "ACTIVE BUILD" | "COMPLETED" | "UPCOMING";
 
 export interface ArchitectureLayer {
   layer: string;
@@ -17,6 +17,7 @@ export interface ProjectEntry {
   filename: string;
   name: string;
   status: ProjectStatus;
+  timeline?: string;
   summary: string;
   description: string;
   problemSolved: string | null;
@@ -33,59 +34,163 @@ export const PROJECTS: ProjectEntry[] = [
   {
     id: "ai-interview-assistant",
     code: "PRJ-01",
-    filename: "ai-interview-assistant.proj",
-    name: "AI Interview Assistant",
-    status: "ACTIVE BUILD",
+    filename: "ai-interview-helper.proj",
+    name: "AI Job Interview Helper (AI Interview Assistant)",
+    status: "COMPLETED",
+    timeline: "August 2025",
     summary:
-      "AI-powered interview preparation platform for practicing technical interviews with structured feedback.",
+      "AI-powered interview preparation platform for generating personalized technical questions and delivering real-time feedback.",
     description:
       "An AI-powered interview preparation platform designed to help developers practice interviews, answer technical questions, and receive actionable feedback.",
     problemSolved:
-      "Developers preparing for technical interviews often lack immediate, structured feedback on how clearly they explain concepts and edge cases. This platform simulates interactive interview Q&A sessions and evaluates responses into clear improvement areas.",
+      "Developers preparing for technical interviews often lack immediate, structured feedback on how clearly they explain concepts and edge cases. Integrating the Google Gemini API generates personalized interview questions with real-time AI feedback and conversational practice.",
     architecture: [
       {
         layer: "CLIENT LAYER",
-        components: ["React", "TypeScript"],
+        components: ["React.js", "Role-Based Dashboards"],
         responsibility:
-          "Interactive interview session workspace, question prompts, response editor, and feedback breakdown view.",
+          "Interactive interview session workspace, conversational AI assistant UI, and feedback review dashboards.",
       },
       {
-        layer: "API & ORCHESTRATION",
-        components: ["Node.js", "Express"],
+        layer: "API & AUTHENTICATION",
+        components: ["Node.js", "Express.js", "JWT"],
         responsibility:
-          "REST endpoints for session lifecycle, prompt construction, response validation, and Gemini API orchestration.",
+          "JWT-secured REST API endpoints for user sessions, role-based access, and Google Gemini API orchestration.",
       },
       {
-        layer: "AI & PERSISTENCE",
-        components: ["Gemini API", "MongoDB"],
+        layer: "AI & RELATIONAL PERSISTENCE",
+        components: ["Google Gemini API", "PostgreSQL", "Prisma ORM"],
         responsibility:
-          "LLM-driven question generation and response evaluation paired with document storage for sessions and history.",
+          "Dynamic interview question generation and real-time evaluation backed by relational persistence via Prisma ORM.",
       },
     ],
     stack: [
-      "React",
-      "TypeScript",
+      "React.js",
       "Node.js",
-      "Express",
-      "MongoDB",
-      "Gemini API",
+      "Express.js",
+      "PostgreSQL",
+      "Prisma ORM",
+      "Google Gemini API",
+      "JWT",
     ],
     features: [
-      "Structured technical interview question sessions",
-      "Actionable AI-generated feedback on developer responses",
-      "Type-safe React + TypeScript frontend interface",
-      "RESTful Node.js & Express backend API with MongoDB persistence",
+      "Dynamic personalized interview question generation via Google Gemini API",
+      "Real-time actionable AI feedback and conversational AI assistant",
+      "JWT authentication and role-based dashboards",
+      "Relational data management with PostgreSQL and Prisma ORM",
     ],
-    // Set to the specific repository URL when published (e.g. "https://github.com/csenikhilkumar/...")
-    githubUrl: null,
-    // Set to the live deployment URL when hosted
+    githubUrl: "https://github.com/csenikhilkumar/job-interview-helper",
     liveUrl: null,
-    // Add screenshot paths under /public/images/projects/... when ready
+    screenshots: [],
+  },
+  {
+    id: "paytm-project",
+    code: "PRJ-02",
+    filename: "paytm-project.proj",
+    name: "Paytm-Project | Full Stack Payment Web App",
+    status: "COMPLETED",
+    timeline: "June 2025",
+    summary:
+      "End-to-end payment platform with TypeScript React frontend, Express backend, JWT auth, and dual database persistence.",
+    description:
+      "An end-to-end full stack payment web application featuring JWT authentication, role-based authorization, validated transaction APIs, and automated setup documentation.",
+    problemSolved:
+      "Demonstrates reliable financial-style state transitions, strict payload validation, and clean separation between authentication, account records, and transaction history across relational and document stores.",
+    architecture: [
+      {
+        layer: "CLIENT LAYER",
+        components: ["React.js", "TypeScript"],
+        responsibility:
+          "Type-safe payment dashboard, balance views, transfer workflows, and transaction history UI.",
+      },
+      {
+        layer: "API & SECURITY",
+        components: ["Node.js", "Express.js", "TypeScript", "JWT"],
+        responsibility:
+          "RESTful APIs with request validation, JWT authentication, and role-based authorization middleware.",
+      },
+      {
+        layer: "PERSISTENCE LAYER",
+        components: ["PostgreSQL", "MongoDB"],
+        responsibility:
+          "Stores user accounts, payment records, and transaction histories with automated setup scripts.",
+      },
+    ],
+    stack: [
+      "React.js",
+      "TypeScript",
+      "Node.js",
+      "Express.js",
+      "PostgreSQL",
+      "MongoDB",
+      "REST API",
+      "JWT",
+    ],
+    features: [
+      "React.js + TypeScript frontend paired with Express.js + TypeScript backend",
+      "Secure JWT authentication and role-based authorization",
+      "Validated RESTful APIs persisting accounts, payments, and transaction history",
+      "Technical documentation and automated setup scripts for faster onboarding",
+    ],
+    githubUrl: "https://github.com/csenikhilkumar/paytm-project",
+    liveUrl: null,
+    screenshots: [],
+  },
+  {
+    id: "ai-mental-health-detector",
+    code: "PRJ-03",
+    filename: "ai-mental-health-detector.proj",
+    name: "AI Mental Health Detector",
+    status: "COMPLETED",
+    timeline: "July 2025",
+    summary:
+      "TurboRepo monorepo journaling and mood analysis platform powered by OpenAI API sentiment analysis.",
+    description:
+      "A full stack journaling and mood analysis platform architected inside a TurboRepo monorepo with OpenAI-powered sentiment analysis, visualization dashboards, and privacy-focused JWT auth.",
+    problemSolved:
+      "Provides users a private space to log daily reflections while surfacing mood patterns and sentiment insights through structured visualization dashboards.",
+    architecture: [
+      {
+        layer: "MONOREPO & CLIENT",
+        components: ["TurboRepo", "React.js", "Data Visualization"],
+        responsibility:
+          "Shared monorepo workspace hosting interactive journaling flows and mood trend dashboards.",
+      },
+      {
+        layer: "API & PRIVACY LAYER",
+        components: ["Node.js", "Express.js", "JWT"],
+        responsibility:
+          "Privacy-focused JWT authentication and secure user-scoped API endpoints.",
+      },
+      {
+        layer: "NLP & DATABASE",
+        components: ["OpenAI API", "PostgreSQL"],
+        responsibility:
+          "Real-time sentiment analysis, mood detection, and relational entry storage.",
+      },
+    ],
+    stack: [
+      "React.js",
+      "Node.js",
+      "Express.js",
+      "PostgreSQL",
+      "OpenAI API",
+      "TurboRepo",
+      "JWT",
+    ],
+    features: [
+      "TurboRepo monorepo architecture for full stack workspace organization",
+      "Real-time sentiment analysis and mood detection via OpenAI API",
+      "Interactive data visualization dashboards for mood trends",
+      "Privacy-focused JWT authentication for personalized user data",
+    ],
+    githubUrl: "https://github.com/csenikhilkumar/mental-health-detecter",
+    liveUrl: null,
     screenshots: [],
   },
   {
     id: "ai-career-roadmap-generator",
-    code: "PRJ-02",
+    code: "PRJ-04",
     filename: "ai-career-roadmap.proj",
     name: "AI Career Roadmap Generator",
     status: "ACTIVE BUILD",
@@ -128,7 +233,7 @@ export const PROJECTS: ProjectEntry[] = [
   },
   {
     id: "solana-web3-project",
-    code: "PRJ-03",
+    code: "PRJ-05",
     filename: "solana-web3-upcoming.proj",
     name: "Solana / Web3 Project",
     status: "UPCOMING",

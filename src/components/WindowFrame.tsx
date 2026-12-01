@@ -207,7 +207,11 @@ export function WindowFrame({
       </div>
 
       {/* Window Content */}
-      <div className="min-h-0 flex-1 overflow-y-auto bg-[#141714]/60">
+      <div
+        className={`min-h-0 flex-1 bg-[#141714]/60 ${
+          windowState.id === "terminal" ? "overflow-hidden" : "overflow-y-auto"
+        }`}
+      >
         {children}
       </div>
     </motion.section>
