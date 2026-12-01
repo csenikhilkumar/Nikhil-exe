@@ -1,62 +1,67 @@
 import { NextRequest, NextResponse } from "next/server";
-
-interface ContactPayload {
-  name?: unknown;
-  email?: unknown;
-  message?: unknown;
-}
+import {
+  contactEnvSchema,
+  contactFormSchema,
+  extractContactFieldErrors,
+  formatResendError,
+} from "@/lib/schemas";
 
 export async function POST(request: NextRequest) {
-  let body: ContactPayload;
+  let rawBody: unknown;
 
   try {
-    body = (await request.json()) as ContactPayload;
+    rawBody = await request.json();
   } catch {
-    return NextResponse.json(
-      { ok: false, configured: true, error: "Invalid JSON payload." },
-      { status: 400 }
-    );
-  }
-
-  const name = typeof body.name === "string" ? body.name.trim() : "";
-  const email = typeof body.email === "string" ? body.email.trim() : "";
-  const message = typeof body.message === "string" ? body.message.trim() : "";
-
-  if (!name || !email || !message) {
     return NextResponse.json(
       {
         ok: false,
         configured: true,
-        error: "Name, email, and message are all required.",
+        error: "Invalid request payload. Please check your form inputs and try again.",
       },
       { status: 400 }
     );
   }
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  const parsedInput = contactFormSchema.safeParse(rawBody);
+  if (!parsedInput.success) {
+    const fieldErrors = extractContactFieldErrors(parsedInput.error);
+    const firstMessage =
+      parsedInput.error.issues[0]?.message ||
+      "Please check the highlighted fields and try again.";
     return NextResponse.json(
-      { ok: false, configured: true, error: "Please provide a valid email." },
+      {
+        ok: false,
+        configured: true,
+        error: firstMessage,
+        fieldErrors,
+      },
       { status: 400 }
     );
   }
 
-  const resendKey = process.env.RESEND_API_KEY;
-  const contactToEmail = process.env.CONTACT_TO_EMAIL;
-  const webhookUrl = process.env.CONTACT_WEBHOOK_URL;
+  const { name, email, message } = parsedInput.data;
 
-  if (resendKey && contactToEmail) {
+  const envResult = contactEnvSchema.safeParse({
+    RESEND_API_KEY: process.env.RESEND_API_KEY || undefined,
+    CONTACT_TO_EMAIL: process.env.CONTACT_TO_EMAIL || undefined,
+    CONTACT_FROM_EMAIL: process.env.CONTACT_FROM_EMAIL || undefined,
+    CONTACT_WEBHOOK_URL: process.env.CONTACT_WEBHOOK_URL || undefined,
+  });
+
+  const env = envResult.success ? envResult.data : {};
+
+  if (env.RESEND_API_KEY && env.CONTACT_TO_EMAIL) {
     try {
       const response = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${resendKey}`,
+          Authorization: `Bearer ${env.RESEND_API_KEY}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
           from:
-            process.env.CONTACT_FROM_EMAIL ||
-            "NIKHIL.EXE <onboarding@resend.dev>",
-          to: [contactToEmail],
+            env.CONTACT_FROM_EMAIL || "NIKHIL.EXE <onboarding@resend.dev>",
+          to: [env.CONTACT_TO_EMAIL],
           reply_to: email,
           subject: `[NIKHIL.EXE] Message from ${name}`,
           text: `From: ${name} <${email}>\n\n${message}`,
@@ -65,18 +70,11 @@ export async function POST(request: NextRequest) {
 
       if (!response.ok) {
         const errorText = await response.text();
-        let cleanMessage = errorText;
-        try {
-          const parsed = JSON.parse(errorText) as { message?: string };
-          if (parsed.message) cleanMessage = parsed.message;
-        } catch {
-          // Keep raw response text if non-JSON
-        }
         return NextResponse.json(
           {
             ok: false,
             configured: true,
-            error: `Email delivery provider returned ${response.status}: ${cleanMessage}`,
+            error: formatResendError(response.status, errorText),
           },
           { status: 502 }
         );
@@ -85,23 +83,24 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({
         ok: true,
         configured: true,
-        message: "Message delivered via configured email backend.",
+        message: "Message sent successfully. Nikhil will get back to you soon.",
       });
     } catch {
       return NextResponse.json(
         {
           ok: false,
           configured: true,
-          error: "Failed to reach configured email delivery provider.",
+          error:
+            "Unable to reach the email delivery service right now. Please try EMAIL DIRECTLY.",
         },
         { status: 502 }
       );
     }
   }
 
-  if (webhookUrl) {
+  if (env.CONTACT_WEBHOOK_URL) {
     try {
-      const response = await fetch(webhookUrl, {
+      const response = await fetch(env.CONTACT_WEBHOOK_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -118,7 +117,8 @@ export async function POST(request: NextRequest) {
           {
             ok: false,
             configured: true,
-            error: `Webhook endpoint returned ${response.status}.`,
+            error:
+              "Message relay returned an unexpected error. Please try EMAIL DIRECTLY.",
           },
           { status: 502 }
         );
@@ -127,14 +127,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({
         ok: true,
         configured: true,
-        message: "Message delivered via configured webhook.",
+        message: "Message sent successfully.",
       });
     } catch {
       return NextResponse.json(
         {
           ok: false,
           configured: true,
-          error: "Failed to reach configured webhook endpoint.",
+          error: "Unable to reach the configured message endpoint.",
         },
         { status: 502 }
       );
@@ -146,7 +146,7 @@ export async function POST(request: NextRequest) {
       ok: false,
       configured: false,
       error:
-        "Email backend is not configured. Configure RESEND_API_KEY + CONTACT_TO_EMAIL (or CONTACT_WEBHOOK_URL) on the server, or set links.email in src/data/profile.ts for mailto fallback.",
+        "Direct form delivery is not configured yet. Please use EMAIL DIRECTLY or copy your message below.",
     },
     { status: 503 }
   );

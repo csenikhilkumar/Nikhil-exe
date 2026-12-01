@@ -7,6 +7,7 @@ import { PROFILE } from "@/data/profile";
 import { PROJECTS } from "@/data/projects";
 import { SKILL_CATEGORIES, SKILLS } from "@/data/skills";
 import { ENGINEERING_LOG } from "@/data/journey";
+import { terminalInputSchema } from "@/lib/schemas";
 import type { TerminalEntry, TerminalLine, WindowId } from "@/types/os";
 
 interface TerminalWindowProps {
@@ -458,7 +459,28 @@ export function TerminalWindow({
   };
 
   const runCommand = (rawCommand: string) => {
-    const trimmed = rawCommand.trim();
+    const parsed = terminalInputSchema.safeParse(rawCommand);
+    if (!parsed.success) {
+      entryCounterRef.current += 1;
+      setEntries((prev) => [
+        ...prev,
+        {
+          id: `entry-${entryCounterRef.current}`,
+          command: rawCommand.trim().slice(0, 40) + "...",
+          lines: [
+            {
+              text: parsed.error.issues[0]?.message || "Invalid command input.",
+              tone: "error",
+            },
+          ],
+          timestamp: nowStamp(),
+        },
+      ]);
+      setInput("");
+      return;
+    }
+
+    const trimmed = parsed.data;
     const result = evaluateCommand(trimmed);
 
     if (result === "CLEAR") {

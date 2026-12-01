@@ -13,6 +13,12 @@ import {
   Send,
 } from "lucide-react";
 import { PROFILE } from "@/data/profile";
+import {
+  contactApiResponseSchema,
+  contactFormSchema,
+  extractContactFieldErrors,
+  type ContactFieldErrors,
+} from "@/lib/schemas";
 
 type SubmitState =
   | { status: "idle" }
@@ -25,6 +31,7 @@ export function ContactWindow() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<ContactFieldErrors>({});
   const [submitState, setSubmitState] = useState<SubmitState>({
     status: "idle",
   });
@@ -41,33 +48,74 @@ export function ContactWindow() {
     return `mailto:${PROFILE.links.email}?subject=${subject}&body=${body}`;
   };
 
+  const clearFieldError = (field: keyof ContactFieldErrors) => {
+    if (!fieldErrors[field]) return;
+    setFieldErrors((prev) => ({ ...prev, [field]: undefined }));
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+
+    const validation = contactFormSchema.safeParse({ name, email, message });
+    if (!validation.success) {
+      setFieldErrors(extractContactFieldErrors(validation.error));
+      setSubmitState({
+        status: "error",
+        message:
+          validation.error.issues[0]?.message ||
+          "Please fix the highlighted fields before sending.",
+      });
+      return;
+    }
+
+    setFieldErrors({});
     setSubmitState({ status: "submitting" });
 
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, message }),
+        body: JSON.stringify(validation.data),
       });
 
-      const data = (await response.json()) as {
-        ok?: boolean;
-        configured?: boolean;
-        message?: string;
-        error?: string;
-      };
+      let jsonBody: unknown = null;
+      try {
+        jsonBody = await response.json();
+      } catch {
+        setSubmitState({
+          status: "error",
+          message:
+            "Unexpected server response. Please try EMAIL DIRECTLY instead.",
+        });
+        return;
+      }
+
+      const parsedResponse = contactApiResponseSchema.safeParse(jsonBody);
+      if (!parsedResponse.success) {
+        setSubmitState({
+          status: "error",
+          message:
+            "Unable to process the response right now. Please try EMAIL DIRECTLY.",
+        });
+        return;
+      }
+
+      const data = parsedResponse.data;
 
       if (response.ok && data.ok) {
         setSubmitState({
           status: "sent",
-          message: data.message || "Message transmitted successfully.",
+          message: data.message || "Message delivered successfully.",
         });
         setName("");
         setEmail("");
         setMessage("");
+        setFieldErrors({});
         return;
+      }
+
+      if (data.fieldErrors) {
+        setFieldErrors(data.fieldErrors);
       }
 
       if (data.configured === false) {
@@ -75,19 +123,20 @@ export function ContactWindow() {
           status: "unconfigured",
           message:
             data.error ||
-            "Email backend is not configured yet. Use mailto fallback or configure server environment variables.",
+            "Direct form delivery is not available right now. Please use EMAIL DIRECTLY.",
         });
         return;
       }
 
       setSubmitState({
         status: "error",
-        message: data.error || "Unable to send message.",
+        message: data.error || "Unable to send message right now.",
       });
     } catch {
       setSubmitState({
         status: "error",
-        message: "Network error reaching /api/contact.",
+        message:
+          "Network error while sending your message. Please check your connection or use EMAIL DIRECTLY.",
       });
     }
   };
@@ -123,7 +172,11 @@ export function ContactWindow() {
               <span className="text-[#969D93]">POST /api/contact</span>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4 p-4 sm:p-5">
+            <form
+              onSubmit={handleSubmit}
+              noValidate
+              className="space-y-4 p-4 sm:p-5"
+            >
               <div>
                 <label
                   htmlFor="contact-name"
@@ -134,12 +187,24 @@ export function ContactWindow() {
                 <input
                   id="contact-name"
                   type="text"
-                  required
                   value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    clearFieldError("name");
+                  }}
                   placeholder="Your name"
-                  className="w-full border border-[#2A302A] bg-[#141714] px-3 py-2 text-sm text-[#F0F2EB] placeholder:text-[#969D93]/50 focus:border-[#B7F77A] focus:outline-none"
+                  aria-invalid={Boolean(fieldErrors.name)}
+                  className={`w-full border bg-[#141714] px-3 py-2 text-sm text-[#F0F2EB] placeholder:text-[#969D93]/50 focus:outline-none ${
+                    fieldErrors.name
+                      ? "border-red-500/60 focus:border-red-400"
+                      : "border-[#2A302A] focus:border-[#B7F77A]"
+                  }`}
                 />
+                {fieldErrors.name && (
+                  <p className="mt-1 font-mono-tech text-[11px] text-red-300">
+                    {fieldErrors.name}
+                  </p>
+                )}
               </div>
 
               <div>
@@ -152,12 +217,24 @@ export function ContactWindow() {
                 <input
                   id="contact-email"
                   type="email"
-                  required
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    clearFieldError("email");
+                  }}
                   placeholder="you@domain.com"
-                  className="w-full border border-[#2A302A] bg-[#141714] px-3 py-2 text-sm text-[#F0F2EB] placeholder:text-[#969D93]/50 focus:border-[#B7F77A] focus:outline-none"
+                  aria-invalid={Boolean(fieldErrors.email)}
+                  className={`w-full border bg-[#141714] px-3 py-2 text-sm text-[#F0F2EB] placeholder:text-[#969D93]/50 focus:outline-none ${
+                    fieldErrors.email
+                      ? "border-red-500/60 focus:border-red-400"
+                      : "border-[#2A302A] focus:border-[#B7F77A]"
+                  }`}
                 />
+                {fieldErrors.email && (
+                  <p className="mt-1 font-mono-tech text-[11px] text-red-300">
+                    {fieldErrors.email}
+                  </p>
+                )}
               </div>
 
               <div>
@@ -169,13 +246,25 @@ export function ContactWindow() {
                 </label>
                 <textarea
                   id="contact-message"
-                  required
                   rows={5}
                   value={message}
-                  onChange={(e) => setMessage(e.target.value)}
+                  onChange={(e) => {
+                    setMessage(e.target.value);
+                    clearFieldError("message");
+                  }}
                   placeholder="Write your message, opportunity details, or engineering question..."
-                  className="w-full resize-y border border-[#2A302A] bg-[#141714] px-3 py-2 text-sm text-[#F0F2EB] placeholder:text-[#969D93]/50 focus:border-[#B7F77A] focus:outline-none"
+                  aria-invalid={Boolean(fieldErrors.message)}
+                  className={`w-full resize-y border bg-[#141714] px-3 py-2 text-sm text-[#F0F2EB] placeholder:text-[#969D93]/50 focus:outline-none ${
+                    fieldErrors.message
+                      ? "border-red-500/60 focus:border-red-400"
+                      : "border-[#2A302A] focus:border-[#B7F77A]"
+                  }`}
                 />
+                {fieldErrors.message && (
+                  <p className="mt-1 font-mono-tech text-[11px] text-red-300">
+                    {fieldErrors.message}
+                  </p>
+                )}
               </div>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -203,7 +292,7 @@ export function ContactWindow() {
                 )}
               </div>
 
-              {/* Honest Delivery Feedback */}
+              {/* Clean Delivery Feedback */}
               {submitState.status === "sent" && (
                 <div className="flex items-start gap-2.5 border border-[#B7F77A]/60 bg-[#B7F77A]/10 p-3 font-mono-tech text-xs text-[#B7F77A]">
                   <Check className="mt-0.5 h-4 w-4 shrink-0" />
@@ -215,13 +304,13 @@ export function ContactWindow() {
                 <div className="space-y-2.5 border border-[#2A302A] bg-[#141714] p-3.5 font-mono-tech text-xs">
                   <div className="flex items-start gap-2 text-[#F0F2EB]">
                     <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#B7F77A]" />
-                    <span>BACKEND CONFIGURATION REQUIRED</span>
+                    <span>DIRECT EMAIL FALLBACK</span>
                   </div>
                   <p className="leading-relaxed text-[#969D93]">
                     {submitState.message}
                   </p>
                   <div className="flex flex-wrap gap-2 pt-1">
-                    {mailtoHref ? (
+                    {mailtoHref && (
                       <a
                         href={mailtoHref}
                         className="inline-flex items-center gap-1.5 border border-[#B7F77A] bg-[#B7F77A] px-3 py-1.5 text-[11px] font-semibold text-[#0B0D0B]"
@@ -229,16 +318,6 @@ export function ContactWindow() {
                         <span>OPEN IN MAIL CLIENT</span>
                         <ArrowUpRight className="h-3 w-3" />
                       </a>
-                    ) : (
-                      <span className="text-[11px] text-[#969D93]">
-                        Mailto fallback unavailable until{" "}
-                        <code className="text-[#F0F2EB]">links.email</code> is
-                        set in{" "}
-                        <code className="text-[#F0F2EB]">
-                          src/data/profile.ts
-                        </code>
-                        .
-                      </span>
                     )}
                     <button
                       type="button"
@@ -262,9 +341,11 @@ export function ContactWindow() {
               )}
 
               {submitState.status === "error" && (
-                <div className="flex items-start gap-2.5 border border-red-500/40 bg-red-500/10 p-3 font-mono-tech text-xs text-red-300">
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                  <span>{submitState.message}</span>
+                <div className="space-y-2 border border-red-500/40 bg-red-500/10 p-3 font-mono-tech text-xs text-red-200">
+                  <div className="flex items-start gap-2.5">
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-300" />
+                    <span className="leading-relaxed">{submitState.message}</span>
+                  </div>
                 </div>
               )}
             </form>
