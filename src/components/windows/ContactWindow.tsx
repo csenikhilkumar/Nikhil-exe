@@ -198,7 +198,7 @@ export function ContactWindow() {
                     className="inline-flex items-center gap-1.5 border border-[#2A302A] bg-[#141714] px-3.5 py-2 font-mono-tech text-xs text-[#F0F2EB] transition-colors hover:border-[#B7F77A] hover:text-[#B7F77A]"
                   >
                     <Mail className="h-3.5 w-3.5" />
-                    <span>MAILTO FALLBACK</span>
+                    <span>EMAIL DIRECTLY</span>
                   </a>
                 )}
               </div>
@@ -368,17 +368,6 @@ export function ContactWindow() {
                 </div>
               )}
             </div>
-          </div>
-
-          <div className="border border-[#2A302A] bg-[#0B0D0B] p-4 font-mono-tech text-[11px] leading-relaxed text-[#969D93]">
-            <div className="text-[#F0F2EB]">CONFIGURATION NOTE</div>
-            <p className="mt-1.5">
-              To enable direct form emails, set{" "}
-              <code className="text-[#B7F77A]">RESEND_API_KEY</code> and{" "}
-              <code className="text-[#B7F77A]">CONTACT_TO_EMAIL</code> (or{" "}
-              <code className="text-[#B7F77A]">CONTACT_WEBHOOK_URL</code>) in
-              your environment.
-            </p>
           </div>
         </aside>
       </div>

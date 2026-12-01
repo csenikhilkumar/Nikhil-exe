@@ -65,11 +65,18 @@ export async function POST(request: NextRequest) {
 
       if (!response.ok) {
         const errorText = await response.text();
+        let cleanMessage = errorText;
+        try {
+          const parsed = JSON.parse(errorText) as { message?: string };
+          if (parsed.message) cleanMessage = parsed.message;
+        } catch {
+          // Keep raw response text if non-JSON
+        }
         return NextResponse.json(
           {
             ok: false,
             configured: true,
-            error: `Email delivery provider returned ${response.status}: ${errorText}`,
+            error: `Email delivery provider returned ${response.status}: ${cleanMessage}`,
           },
           { status: 502 }
         );
