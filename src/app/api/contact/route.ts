@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { buildIncomingContactEmail } from "@/lib/emailTemplate";
 import {
   contactEnvSchema,
   contactFormSchema,
@@ -51,6 +52,8 @@ export async function POST(request: NextRequest) {
   const env = envResult.success ? envResult.data : {};
 
   if (env.RESEND_API_KEY && env.CONTACT_TO_EMAIL) {
+    const emailPayload = buildIncomingContactEmail({ name, email, message });
+
     try {
       const response = await fetch("https://api.resend.com/emails", {
         method: "POST",
@@ -63,8 +66,9 @@ export async function POST(request: NextRequest) {
             env.CONTACT_FROM_EMAIL || "NIKHIL.EXE <onboarding@resend.dev>",
           to: [env.CONTACT_TO_EMAIL],
           reply_to: email,
-          subject: `[NIKHIL.EXE] Message from ${name}`,
-          text: `From: ${name} <${email}>\n\n${message}`,
+          subject: emailPayload.subject,
+          html: emailPayload.html,
+          text: emailPayload.text,
         }),
       });
 
